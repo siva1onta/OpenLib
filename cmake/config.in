@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+prefix=$(cd "$(dirname "$0")/.." && pwd)
+includedir="@header_dir@"
+modules=(@module_names@)
+declare -A deps wanted
+@module_deps@
+usage() {
+	echo "Usage: @PROJECT_NAME@-config --version | --prefix | --modules | [--cflags] [--libs [MODULE ...]]" >&2
+	exit 1
+}
+case "${1:-}" in
+	--version) echo '@PROJECT_VERSION@'; exit ;;
+	--prefix) echo "$prefix"; exit ;;
+	--modules) echo "${modules[*]}"; exit ;;
+esac
+
+flags=()
+libs=no
+for arg in "$@"; do
+	case "$arg" in
+		--cflags) flags+=("-I$includedir") ;;
+		--libs) libs=yes ;;
+		*)
+			[[ $libs == yes && $arg =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]] || usage
+			[[ -v deps[$arg] ]] || usage
+			wanted[$arg]=1 ;;
+	esac
+done
+if [[ $libs == yes ]]; then
+	flags+=("-L$prefix/lib")
+	if (( ${#wanted[@]} == 0 )); then
+		for name in "${modules[@]}"; do wanted[$name]=1; done
+	fi
+	for ((i=${#modules[@]}-1; i>=0; --i)); do
+		name=${modules[i]}
+		[[ -v wanted[$name] ]] || continue
+		flags+=("-l$name")
+		for dep in ${deps[$name]}; do wanted[$dep]=1; done
+	done
+fi
+(( ${#flags[@]} )) || usage
+echo "${flags[*]}"
