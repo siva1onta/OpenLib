@@ -4,29 +4,17 @@ OpenLib is a C++ shared library project for Linux. Applications can link
 against OpenLib using CMake or obtain compiler and linker flags from
 `OpenLib-config`.
 
-The library provides a simple integer addition function. Save this example
-as `main.cc` to try the build commands below.
-
-```cpp
-#include <OpenLib.hh>
-#include <iostream>
-
-int main() {
-	std::cout << OpenLib::Add(2, 3) << '\n';
-}
-```
-
 ## Build and install
 
 Building OpenLib requires CMake 3.20 or later and a C++ compiler
 that supports the standard set in `CMakeLists.txt`.
 The command-line tools require Bash 4.3 or later.
 
-Run these commands from the OpenLib source directory to install under
-`$HOME/.local`.
+Replace `[path-to-install]` with your chosen installation prefix throughout
+this guide. Run these commands from the OpenLib source directory.
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local"
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="[path-to-install]"
 cmake --build build --parallel
 cmake --install build
 ```
@@ -34,7 +22,7 @@ cmake --install build
 To use the installed tools and libraries in the current Bash session, run
 
 ```bash
-source "$HOME/.local/bin/OpenLib-env.sh"
+source "[path-to-install]/bin/OpenLib-env.sh"
 ```
 
 The script adds OpenLib to the search paths for commands, shared libraries,
@@ -42,14 +30,13 @@ manual pages, and CMake packages.
 
 ## Run tests
 
-Tests are disabled by default. To build and run them in a separate directory, run
+Tests are built by default. To build and run them, use
 
 ```bash
-cmake -S . -B build-test -DBUILD_TESTING=ON
-cmake --build build-test --target check --parallel
+cmake --build build --target check --parallel
 ```
 
-To disable tests in a previously configured build, run
+To disable tests, run
 `cmake -S . -B build -DBUILD_TESTING=OFF`.
 
 ## Use OpenLib with CMake
@@ -72,7 +59,7 @@ If you skipped the environment script, set `CMAKE_PREFIX_PATH` to the
 OpenLib installation prefix when configuring your application.
 
 ```bash
-cmake -S . -B build -DCMAKE_PREFIX_PATH="$HOME/.local"
+cmake -S . -B build -DCMAKE_PREFIX_PATH="[path-to-install]"
 cmake --build build --parallel
 ```
 
